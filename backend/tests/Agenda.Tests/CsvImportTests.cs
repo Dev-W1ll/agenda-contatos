@@ -30,7 +30,9 @@ public class CsvImportTests : IDisposable
         Assert.Equal("NOME_AUSENTE", report.Rejections.Single(r => r.Line == 3).Code);
         Assert.Equal("EMAIL_INVALIDO", report.Rejections.Single(r => r.Line == 4).Code);
         Assert.Equal("TELEFONE_INVALIDO", report.Rejections.Single(r => r.Line == 5).Code);
+        Assert.Equal("12345", report.Rejections.Single(r => r.Line == 5).Phone);
         Assert.Equal("TELEFONE_DUPLICADO_NO_ARQUIVO", report.Rejections.Single(r => r.Line == 6).Code);
+        Assert.Equal("+55 11 91234-5678", report.Rejections.Single(r => r.Line == 6).Phone);
         Assert.Contains("linha 2", report.Rejections.Single(r => r.Line == 6).Reason);
         Assert.Equal("TELEFONE_DUPLICADO_NO_ARQUIVO", report.Rejections.Single(r => r.Line == 8).Code);
 

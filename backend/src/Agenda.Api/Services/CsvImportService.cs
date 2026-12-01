@@ -53,14 +53,18 @@ public class CsvImportService(AgendaDbContext db, ContactService contacts, TimeP
 
         foreach (var row in rows)
         {
+            var phone = iTel < row.Fields.Count && !string.IsNullOrWhiteSpace(row.Fields[iTel])
+                ? row.Fields[iTel].Trim()
+                : null;
+
             if (row.Malformed)
             {
-                rejections.Add(new(row.Line, "LINHA_MALFORMADA", "Aspas não fechadas."));
+                rejections.Add(new(row.Line, phone, "LINHA_MALFORMADA", "Aspas não fechadas."));
                 continue;
             }
             if (row.Fields.Count > header.Count)
             {
-                rejections.Add(new(row.Line, "LINHA_MALFORMADA",
+                rejections.Add(new(row.Line, phone, "LINHA_MALFORMADA",
                     $"Colunas a mais: esperado {header.Count}, encontrado {row.Fields.Count}."));
                 continue;
             }
@@ -70,20 +74,20 @@ public class CsvImportService(AgendaDbContext db, ContactService contacts, TimeP
             var errors = ContactRules.Validate(Get(iNome), Get(iEmail), Get(iTel), out var valid);
             if (errors.Count > 0)
             {
-                rejections.Add(new(row.Line, errors[0].Code, string.Join(" ", errors.Select(e => e.Message))));
+                rejections.Add(new(row.Line, phone, errors[0].Code, string.Join(" ", errors.Select(e => e.Message))));
                 continue;
             }
 
             if (seenInFile.TryGetValue(valid.Telefone, out var firstLine))
             {
-                rejections.Add(new(row.Line, "TELEFONE_DUPLICADO_NO_ARQUIVO",
+                rejections.Add(new(row.Line, phone, "TELEFONE_DUPLICADO_NO_ARQUIVO",
                     $"Telefone repetido no arquivo (já usado na linha {firstLine})."));
                 continue;
             }
 
             if (existing.TryGetValue(valid.Telefone, out var trashed))
             {
-                rejections.Add(new(row.Line, "TELEFONE_DUPLICADO",
+                rejections.Add(new(row.Line, phone, "TELEFONE_DUPLICADO",
                     trashed ? "Telefone pertence a um contato na lixeira." : "Telefone já cadastrado."));
                 continue;
             }

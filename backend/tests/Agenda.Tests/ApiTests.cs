@@ -109,7 +109,8 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Import_endpoint_returns_report_with_imported_and_rejected_rows()
     {
-        var csv = $"nome,email,telefone\nAna,ana{Guid.NewGuid():N}@example.com,{NewPhone()}\n,sem-nome@example.com,{NewPhone()}\n";
+        var rejectedPhone = NewPhone();
+        var csv = $"nome,email,telefone\nAna,ana{Guid.NewGuid():N}@example.com,{NewPhone()}\n,sem-nome@example.com,{rejectedPhone}\n";
         using var form = new MultipartFormDataContent { { new StringContent(csv), "file", "contatos.csv" } };
 
         var response = await _http.PostAsync("/api/contacts/import", form);
@@ -119,6 +120,7 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(1, report.Imported);
         Assert.Equal(1, report.Rejected);
         Assert.Equal(3, report.Rejections[0].Line);
+        Assert.Equal(rejectedPhone, report.Rejections[0].Phone);
         Assert.Equal("NOME_AUSENTE", report.Rejections[0].Code);
     }
 

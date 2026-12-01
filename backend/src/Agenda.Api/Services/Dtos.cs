@@ -23,7 +23,7 @@ public record ContactDto(
     private static DateTime? Utc(DateTime? d) => d is null ? null : DateTime.SpecifyKind(d.Value, DateTimeKind.Utc);
 }
 
-public record RejectedRow(int Line, string Code, string Reason);
+public record RejectedRow(int Line, string? Phone, string Code, string Reason);
 
 public record ImportReport(int TotalRows, int Imported, int Rejected, List<RejectedRow> Rejections);
 
