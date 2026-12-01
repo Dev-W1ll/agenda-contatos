@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      ConnectionStrings__Default: "Data Source=/data/agenda.db"
+    volumes:
+      - agenda-data:/data
+    ports:
+      - "8080:8080" # exposto só para Swagger/curl; o front acessa a API via nginx
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  agenda-data:
