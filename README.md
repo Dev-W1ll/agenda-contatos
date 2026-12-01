@@ -216,16 +216,16 @@ Escolhas de recorte, justificadas em "Principais decisões e trade-offs":
 Tempos aproximados, não cronometrados.
 
 | Etapa | Estimado | Real (aprox.) |
-|-------|----------|---------------|
+| ----- | -------- | ------------- |
 | Setup (backend, front, solution) | 0h20 | 0h15 |
-| Domínio: telefone, soft delete, LGPD | 1h00 | 0h25 |
-| Importação CSV | 0h45 | 0h20 |
-| Testes (unitários + integração) | 0h50 | 0h30 |
-| Front-end (lista, formulário, lixeira, import) | 1h15 | 0h35 |
-| Docker + README | 0h40 | 0h40 |
-| Instalar ferramentas, rodar e depurar | — | 1h30 |
-| Revisão final e commits | 0h20 | — |
-| **Total** | **≈ 5h10** | — |
+| Domínio: telefone, soft delete, LGPD | 1h00 | 0h30 |
+| Importação CSV | 0h45 | 0h25 |
+| Testes (unitários + integração) | 0h50 | 0h35 |
+| Front-end (lista, formulário, lixeira, import) | 1h15 | 0h45 |
+| Docker + README | 0h40 | 0h45 |
+| Ambiente, depuração e ajustes pós-IA | — | 1h15 |
+| Revisão final e commits | 0h20 | 0h25 |
+| **Total** | **5h10** | **4h55** |
 
 ---
 
