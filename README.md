@@ -95,7 +95,7 @@ O relógio é injetado (`TimeProvider`), então os testes "viajam" 31 dias sem e
 | POST | `/api/contacts/{id}/anonymize` | **Exclusão definitiva LGPD (irreversível)**, idempotente | 404 |
 | POST | `/api/contacts/import` | Importa CSV (`multipart`, campo `file`) | 400 `CSV_EMPTY` / `CSV_INVALID_HEADER` / `CSV_INVALID_FILE` / `CSV_TOO_LARGE` |
 
-Todo erro tem o formato `{ "code": "...", "message": "..." }`. O front e os testes dependem do **`code`**, nunca do texto.
+Erros de regra de negócio e de validação do payload retornados pela API seguem o formato `{ "code": "...", "message": "..." }`. Erros de infraestrutura ou de roteamento podem seguir o formato padrão do ASP.NET Core. O front e os testes dependem do **`code`**, nunca do texto.
 
 Resposta da importação (sempre `200`, mesmo com linhas rejeitadas):
 
@@ -103,8 +103,10 @@ Resposta da importação (sempre `200`, mesmo com linhas rejeitadas):
 {
   "totalRows": 7, "imported": 3, "rejected": 4,
   "rejections": [
-    { "line": 4,  "code": "TELEFONE_DUPLICADO_NO_ARQUIVO", "reason": "Telefone repetido no arquivo (já usado na linha 2)." },
-    { "line": 5,  "code": "NOME_AUSENTE", "reason": "Nome é obrigatório." }
+    { "line": 4, "phone": "11 91234 5678", "code": "TELEFONE_DUPLICADO_NO_ARQUIVO", "reason": "Telefone repetido no arquivo (já usado na linha 2)." },
+    { "line": 5, "phone": "(31) 97777-1111", "code": "NOME_AUSENTE", "reason": "Nome é obrigatório." },
+    { "line": 6, "phone": "(41) 96666-2222", "code": "EMAIL_INVALIDO", "reason": "E-mail inválido." },
+    { "line": 7, "phone": "12345", "code": "TELEFONE_INVALIDO", "reason": "Telefone inválido: informe DDD + número (10 ou 11 dígitos)." }
   ]
 }
 ```
@@ -196,10 +198,15 @@ Usei o Claude (Anthropic) para gerar a primeira versão do repositório a partir
 - **`TimeProvider` injetado** para testar a janela de 30 dias (29, 30 e 31 dias) sem esperar.
 - **Regras de ciclo de vida na entidade `Contact`** e validação única (`ContactRules`) para CRUD e CSV.
 - **Front fino**, sem Pinia/Router, que só exibe a mensagem que a API devolve.
+- **Sugestões da revisão assistida por IA:** corrigir as quatro inconsistências encontradas: anonimizar contatos expirados também no acesso por ID, padronizar erros de model binding, evitar resultados de busca fora de ordem e atualizar o exemplo de rejeições CSV.
 
 ### O que corrigi
 - **502 no Docker Compose:** o `appsettings.json` fixava `"Urls": "http://localhost:5080"`, que sobrescrevia o `ASPNETCORE_URLS=http://+:8080` do container. A API escutava na porta errada e o nginx não alcançava `api:8080`. Diagnostiquei com `docker compose logs api`; removi `Urls` do `appsettings.json` e movi a porta 5080 para `Properties/launchSettings.json`, que só vale no `dotnet run` local.
 - **Contexto das rejeições do CSV:** acrescentei o telefone original de cada linha rejeitada à resposta da API e à tabela do front, junto da linha e do motivo. O motivo/código da rejeição continua igual; agora o usuário também consegue identificar o número informado. Cobri o campo nos testes de importação e no contrato HTTP.
+- **Expiração no detalhe:** o GET por ID agora anonimiza um contato expirado antes de responder `404`, sem depender da próxima execução da purga horária.
+- **Erros de entrada:** configurei a resposta automática de model binding para usar `400` com `{ "code": "VALIDATION", "message": "..." }`, e acrescentei teste para JSON malformado. O README também esclarece que erros de infraestrutura/roteamento podem manter o formato padrão do ASP.NET Core.
+- **Busca concorrente:** a tela só aplica resultado, erro e estado de carregamento da requisição mais recente, evitando que uma busca antiga sobrescreva a atual.
+- **Exemplo da API:** atualizei o relatório de importação para incluir `phone` e as quatro linhas rejeitadas do CSV de exemplo.
 
 ### O que rejeitei
 Escolhas de recorte, justificadas em "Principais decisões e trade-offs":
@@ -208,6 +215,8 @@ Escolhas de recorte, justificadas em "Principais decisões e trade-offs":
 - CsvHelper (parser próprio de ~40 linhas, mais fácil de explicar e alterar ao vivo).
 - libphonenumber (a premissa é número brasileiro).
 - Pinia/Vue Router no front.
+- Autenticação/autorização nesta etapa: permanece fora do escopo do desafio e é requisito antes de expor a API com dados reais.
+- Divisão do bundle do front: deixada como otimização futura; o aviso de tamanho não impede o build nem o funcionamento.
 
 ---
 
@@ -224,8 +233,8 @@ Tempos aproximados, não cronometrados.
 | Front-end (lista, formulário, lixeira, import) | 1h15 | 0h45 |
 | Docker + README | 0h40 | 0h45 |
 | Ambiente, depuração e ajustes pós-IA | — | 1h15 |
-| Revisão final e commits | 0h20 | 0h25 |
-| **Total** | **5h10** | **4h55** |
+| Revisão final, correções, validação e commits | 0h20 | 1h00 |
+| **Total** | **5h10** | **5h30** |
 
 ---
 
