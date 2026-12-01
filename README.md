@@ -183,8 +183,6 @@ Recorte consciente para caber em 4–6 h:
 
 ## Como usei IA
 
-## Como usei IA
-
 Usei o Claude (Anthropic) para gerar a primeira versão do repositório a partir de um prompt com o enunciado do desafio. A IA gerou o backend **sem compilá-lo** (não havia SDK .NET no ambiente dela), o primeiro `dotnet build` e `dotnet test` reais foram feitos por mim, na minha máquina.
 
 ### O que aceitei
