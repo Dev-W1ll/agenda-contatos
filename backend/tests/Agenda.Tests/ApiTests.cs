@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Agenda.Api.Data;
 using Agenda.Api.Services;
 using Microsoft.AspNetCore.Hosting;
@@ -73,6 +74,19 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("VALIDATION", (await response.Content.ReadFromJsonAsync<ErrorBody>())!.Code);
+    }
+
+    [Fact]
+    public async Task Malformed_json_returns_standard_validation_error()
+    {
+        using var content = new StringContent("{", Encoding.UTF8, "application/json");
+
+        var response = await _http.PostAsync("/api/contacts", content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var error = (await response.Content.ReadFromJsonAsync<ErrorBody>())!;
+        Assert.Equal("VALIDATION", error.Code);
+        Assert.False(string.IsNullOrWhiteSpace(error.Message));
     }
 
     [Fact]

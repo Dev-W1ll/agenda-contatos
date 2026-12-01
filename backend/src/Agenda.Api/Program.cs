@@ -1,6 +1,7 @@
 using Agenda.Api.Controllers;
 using Agenda.Api.Data;
 using Agenda.Api.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,21 @@ builder.Services.AddScoped<CsvImportService>();
 builder.Services.AddHostedService<PurgeBackgroundService>();
 
 builder.Services.AddControllers(o => o.Filters.Add<DomainExceptionFilter>());
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var message = string.Join(" ", context.ModelState.Values
+            .SelectMany(state => state.Errors)
+            .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage)
+                ? "Requisição inválida."
+                : error.ErrorMessage));
+
+        return new BadRequestObjectResult(new ErrorResponse(
+            "VALIDATION",
+            string.IsNullOrWhiteSpace(message) ? "Dados da requisição inválidos." : message));
+    };
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
