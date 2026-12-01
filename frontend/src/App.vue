@@ -28,6 +28,7 @@ const loading = ref(false)
 const formVisible = ref(false)
 const editing = ref<Contact | null>(null)
 const importVisible = ref(false)
+let latestLoad = 0
 
 function fail(e: unknown) {
   const detail = e instanceof ApiError ? e.message : 'Falha ao comunicar com a API.'
@@ -35,13 +36,15 @@ function fail(e: unknown) {
 }
 
 async function load() {
+  const requestId = ++latestLoad
   loading.value = true
   try {
-    contacts.value = await api.list(search.value, mode.value === 'trash')
+    const result = await api.list(search.value, mode.value === 'trash')
+    if (requestId === latestLoad) contacts.value = result
   } catch (e) {
-    fail(e)
+    if (requestId === latestLoad) fail(e)
   } finally {
-    loading.value = false
+    if (requestId === latestLoad) loading.value = false
   }
 }
 
