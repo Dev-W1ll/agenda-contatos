@@ -46,6 +46,15 @@ public class ContactService(AgendaDbContext db, TimeProvider time, ILogger<Conta
     {
         var c = await FindAsync(id, ct);
         if (c.Status == ContactStatus.Anonymized) throw DomainException.NotFound();
+
+        var now = Now;
+        if (c.DeletedAt is { } deletedAt && deletedAt < now.AddDays(-Contact.RestoreWindowDays))
+        {
+            c.Anonymize(now);
+            await db.SaveChangesAsync(ct);
+            throw DomainException.NotFound();
+        }
+
         return ContactDto.From(c);
     }
 

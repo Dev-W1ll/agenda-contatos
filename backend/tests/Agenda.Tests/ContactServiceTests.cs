@@ -1,4 +1,5 @@
 using Agenda.Api.Domain;
+using Microsoft.EntityFrameworkCore;
 using static Agenda.Tests.TestDb;
 
 namespace Agenda.Tests;
@@ -111,6 +112,23 @@ public class ContactServiceTests : IDisposable
 
         Assert.Equal(410, ex.Status);
         Assert.Equal("RESTORE_WINDOW_EXPIRED", ex.Code);
+    }
+
+    [Fact]
+    public async Task Get_of_expired_trashed_contact_anonymizes_and_returns_not_found()
+    {
+        var c = await t.Contacts.CreateAsync(Input());
+        await t.Contacts.DeleteAsync(c.Id);
+        t.Time.Advance(TimeSpan.FromDays(31));
+
+        var ex = await Assert.ThrowsAsync<DomainException>(() => t.Contacts.GetAsync(c.Id));
+
+        Assert.Equal(404, ex.Status);
+        var stored = await t.Db.Contacts.AsNoTracking().SingleAsync(x => x.Id == c.Id);
+        Assert.Equal(ContactStatus.Anonymized, stored.Status);
+        Assert.Null(stored.Nome);
+        Assert.Null(stored.Email);
+        Assert.Null(stored.Telefone);
     }
 
     [Fact]
