@@ -1,0 +1,17 @@
+## .NET
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+*.user
+
+## Node
+node_modules/
+dist/
+
+## OS / IDE
+.DS_Store
+.idea/
+.vscode/
