@@ -81,6 +81,9 @@ async function submit() {
 
       <DataTable v-if="report.rejections.length" :value="report.rejections" scrollable scroll-height="14rem" size="small">
         <Column field="line" header="Linha" style="width: 5rem" />
+        <Column header="Telefone">
+          <template #body="{ data }">{{ data.phone || '—' }}</template>
+        </Column>
         <Column field="reason" header="Motivo da rejeição" />
       </DataTable>
     </template>

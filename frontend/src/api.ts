@@ -19,6 +19,7 @@ export interface ContactInput {
 
 export interface RejectedRow {
   line: number
+  phone: string | null
   code: string
   reason: string
 }

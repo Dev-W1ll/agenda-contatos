@@ -65,6 +65,11 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
+| Serviço | URL |
+|---------|-----|
+| Aplicação (front) | http://localhost:5173 |
+| API + Swagger | http://localhost:5080/swagger |
+
 ### Testes
 
 ```bash
@@ -194,6 +199,7 @@ Usei o Claude (Anthropic) para gerar a primeira versão do repositório a partir
 
 ### O que corrigi
 - **502 no Docker Compose:** o `appsettings.json` fixava `"Urls": "http://localhost:5080"`, que sobrescrevia o `ASPNETCORE_URLS=http://+:8080` do container. A API escutava na porta errada e o nginx não alcançava `api:8080`. Diagnostiquei com `docker compose logs api`; removi `Urls` do `appsettings.json` e movi a porta 5080 para `Properties/launchSettings.json`, que só vale no `dotnet run` local.
+- **Contexto das rejeições do CSV:** acrescentei o telefone original de cada linha rejeitada à resposta da API e à tabela do front, junto da linha e do motivo. O motivo/código da rejeição continua igual; agora o usuário também consegue identificar o número informado. Cobri o campo nos testes de importação e no contrato HTTP.
 
 ### O que rejeitei
 Escolhas de recorte, justificadas em "Principais decisões e trade-offs":
